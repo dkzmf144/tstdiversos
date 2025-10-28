@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - LosVices</title>
+  <link rel="stylesheet" href="../css/login.css" />
+</head>
+<body>
+  <section class="info">
+    <div class="login-container">
+      <h1>LOGIN</h1>
+      <input type="text" placeholder="Usuário" id="username" />
+      <input type="password" placeholder="Senha" id="password" />
+      <button id="btnLogin">ENTRAR</button>
+      <div class="signup-link">
+        Não tem conta ainda? <a href="cadastro.html">Cadastrar</a>
+      </div>
+      <div id="mensagem"></div>
+    </div>
+  </section>
+
+  <script>
+    const btnLogin = document.getElementById("btnLogin");
+    const msg = document.getElementById("mensagem");
+
+    btnLogin.addEventListener("click", async () => {
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+
+      if (!username || !password) {
+        msg.innerHTML = "Preencha todos os campos!";
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usuario: username, senha: password })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          localStorage.setItem("token", data.token); // salva JWT
+          msg.innerHTML = "Login realizado! Redirecionando...";
+          setTimeout(() => { window.location.href = "sinuca.html"; }, 1500);
+        } else {
+          msg.innerHTML = data.message || "Usuário ou senha incorretos.";
+        }
+      } catch (err) {
+        console.error(err);
+        msg.innerHTML = "Erro ao conectar com o servidor.";
+      }
+    });
+  </script>
+</body>
+</html>

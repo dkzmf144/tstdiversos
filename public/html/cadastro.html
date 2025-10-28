@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro - LosVices</title>
+  <link rel="stylesheet" href="../css/cadastro.css" />
+</head>
+<body>
+  <section class="info">
+    <div class="signup-container">
+      <h1>CADASTRO</h1>
+      <input type="email" placeholder="Gmail" id="email" />
+      <input type="text" placeholder="Número" id="numero" />
+      <input type="text" placeholder="Usuário" id="username" />
+      <input type="password" placeholder="Senha" id="password" />
+      <button id="btnCadastrar">CADASTRAR</button>
+      <div class="login-link">
+        Já tem conta? <a href="login.html">Entrar</a>
+      </div>
+      <div id="mensagem"></div>
+    </div>
+  </section>
+
+  <script>
+    const btnCadastrar = document.getElementById("btnCadastrar");
+    const msg = document.getElementById("mensagem");
+
+    btnCadastrar.addEventListener("click", async () => {
+      const email = document.getElementById("email").value;
+      const numero = document.getElementById("numero").value;
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+
+      if (!email || !numero || !username || !password) {
+        msg.innerHTML = "Preencha todos os campos!";
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usuario: username, email, numero, senha: password })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          msg.innerHTML = "Cadastro realizado! Redirecionando...";
+          setTimeout(() => { window.location.href = "login.html"; }, 1500);
+        } else {
+          msg.innerHTML = data.message || "Erro no cadastro.";
+        }
+      } catch (err) {
+        console.error(err);
+        msg.innerHTML = "Erro ao conectar com o servidor.";
+      }
+    });
+  </script>
+</body>
+</html>

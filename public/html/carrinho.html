@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrinho - LosVices</title>
+  <link rel="stylesheet" href="../css/cassino.css">
+</head>
+<body>
+  <header>
+    <div class="logo">🛡️ LosVices</div>
+    <nav>
+      <a href="inicial.html">Home</a>
+      <a href="sinuca.html">Produtos</a>
+    </nav>
+  </header>
+
+  <section class="info">
+    <h1>🛒 Seu Carrinho</h1>
+    <p>Aqui estão os produtos que você adicionou. Verifique, remova ou finalize a compra.</p>
+  </section>
+
+  <section class="zona-animal">
+    <div id="carrinho-container" class="animal-grid"></div>
+    <div id="total-container" style="margin-top:20px; font-size:1.2em;"></div>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 LosVices</p>
+  </footer>
+
+  <script>
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      alert("Você precisa estar logado para acessar o carrinho!");
+      window.location.href = "login.html";
+    }
+
+    // Carrega produtos do carrinho do backend
+    async function carregarCarrinho() {
+      try {
+        const res = await fetch("/api/cart", {
+          headers: { "Authorization": token }
+        });
+        const carrinho = await res.json();
+        const container = document.getElementById("carrinho-container");
+        container.innerHTML = "";
+        let total = 0;
+
+        for (let item of carrinho) {
+          // Buscar detalhes do produto
+          const produtoRes = await fetch(`/api/products/${item.produtoId}`);
+          const produto = await produtoRes.json();
+          total += produto.preco * item.quantidade;
+
+          const card = document.createElement("div");
+          card.className = "animal-card";
+          card.innerHTML = `
+            <img src="${produto.imagem}" alt="${produto.nome}" />
+            <h3>${produto.nome}</h3>
+            <p>${produto.descricao}</p>
+            <p>Quantidade: ${item.quantidade}</p>
+            <p>R$ ${(produto.preco * item.quantidade).toFixed(2)}</p>
+            <button onclick="removerDoCarrinho('${item.produtoId}')">Remover</button>
+          `;
+          container.appendChild(card);
+        }
+
+        document.getElementById("total-container").innerText = `Total: R$ ${total.toFixed(2)}`;
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao carregar o carrinho.");
+      }
+    }
+
+    // Remove item do carrinho
+    async function removerDoCarrinho(produtoId) {
+      try {
+        const res = await fetch("/api/cart/remove", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": token
+          },
+          body: JSON.stringify({ produtoId })
+        });
+        const data = await res.json();
+        if (data.success) {
+          carregarCarrinho();
+        } else {
+          alert("Erro ao remover produto.");
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Erro na conexão com o servidor.");
+      }
+    }
+
+    carregarCarrinho();
+  </script>
+</body>
+</html>
